@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<h1>Информационная система учёта заявок учебного отдела</h1>
+<p style="color: var(--text-muted); margin-bottom: 2rem;">
+    Система предназначена для регистрации, учёта и обработки внутренних заявок 
+    (справки, академический отпуск, перенос экзаменов и др.).
+</p>
+
+{% if not current_user.is_authenticated %}
+<p style="margin-bottom: 1.5rem;"><a href="{{ url_for('main.login') }}" class="btn">Войти в систему</a></p>
+{% endif %}
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;">
+    <a href="{{ url_for('main.requests_list') }}" class="card" style="text-decoration: none; color: inherit; transition: border-color 0.2s;">
+        <strong>Заявки</strong>
+        <p class="meta" style="margin-top: 0.5rem;">Просмотр и управление заявками</p>
+    </a>
+    <a href="{{ url_for('main.request_create') }}" class="card" style="text-decoration: none; color: inherit;">
+        <strong>Создать заявку</strong>
+        <p class="meta" style="margin-top: 0.5rem;">Подать новую заявку в учебный отдел</p>
+    </a>
+    <a href="{{ url_for('main.users_list') }}" class="card" style="text-decoration: none; color: inherit;">
+        <strong>Пользователи</strong>
+        <p class="meta" style="margin-top: 0.5rem;">Справочник студентов и сотрудников</p>
+    </a>
+    <a href="{{ url_for('main.reports') }}" class="card" style="text-decoration: none; color: inherit;">
+        <strong>Отчёты</strong>
+        <p class="meta" style="margin-top: 0.5rem;">Статистика по заявкам</p>
+    </a>
+</div>
+{% endblock %}

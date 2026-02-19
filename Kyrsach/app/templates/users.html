@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+<h1>Пользователи</h1>
+<div class="toolbar">
+    <a href="{{ url_for('main.user_create') }}" class="btn">Добавить пользователя</a>
+</div>
+
+{% if users %}
+<table>
+    <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Email</th>
+            <th>Роль</th>
+            <th>Подразделение</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.role }}</td>
+            <td>{{ u.department or '—' }}</td>
+            <td>
+                {% if u.id != current_user.id %}
+                <form action="{{ url_for('main.user_delete', id=u.id) }}" method="post" style="display: inline;" onsubmit="return confirm('Удалить пользователя и все его заявки?');">
+                    <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.7rem; font-size: 0.85rem;">Удалить</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="color: var(--text-muted);">Пользователей пока нет. <a href="{{ url_for('main.user_create') }}" style="color: var(--accent);">Добавить первого</a>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ request.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ request.title }}</h1>
+<div class="card">
+    <p>{{ request.description }}</p>
+    <div class="meta">
+        Тип: {{ request.type.name }} |
+        Приоритет: {{ 'Высокий' if request.priority == 'high' else ('Низкий' if request.priority == 'low' else 'Средний') }} |
+        Статус: <span class="badge badge-{{ 'new' if request.status.name == 'Новая' else ('processing' if request.status.name in ('В обработке', 'В работе') else ('done' if request.status.name == 'Выполнена' else 'rejected')) }}">{{ request.status.name }}</span> |
+        Автор: {{ request.author.full_name }} |
+        Создана: {{ request.created_at.strftime('%d.%m.%Y %H:%M') }}
+    </div>
+    {% if request.comment %}
+    <h2>Комментарий администратора</h2>
+    <p>{{ request.comment }}</p>
+    {% endif %}
+</div>
+<div class="actions" style="margin-top: 1rem;">
+    <a href="{{ url_for('main.requests_list') }}" class="btn btn-secondary">К списку</a>
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('main.request_edit', id=request.id) }}" class="btn">Редактировать</a>
+    <form action="{{ url_for('main.request_delete', id=request.id) }}" method="post" style="display: inline;" onsubmit="return confirm('Удалить заявку?');">
+        <button type="submit" class="btn btn-danger">Удалить</button>
+    </form>
+    {% elif request.author_id == current_user.id and request.can_user_edit %}
+    <a href="{{ url_for('main.request_user_edit', id=request.id) }}" class="btn">Редактировать</a>
+    <form action="{{ url_for('main.request_cancel', id=request.id) }}" method="post" style="display: inline;" onsubmit="return confirm('Отменить заявку?');">
+        <button type="submit" class="btn btn-danger">Отменить</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Заявки{% endblock %}
+
+{% block content %}
+<h1>Список заявок</h1>
+
+<div class="toolbar">
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('main.request_create') }}" class="btn">Создать заявку</a>
+    {% endif %}
+    <form method="get" class="filter" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+        <select name="status" onchange="this.form.submit()">
+            <option value="">Все статусы</option>
+            {% for s in statuses %}
+            <option value="{{ s.id }}" {% if request.args.get('status') == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+        <select name="type" onchange="this.form.submit()">
+            <option value="">Все типы</option>
+            {% for t in types %}
+            <option value="{{ t.id }}" {% if request.args.get('type') == t.id|string %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+        </select>
+        {% if current_user.is_admin and users %}
+        <select name="author" onchange="this.form.submit()">
+            <option value="">Все заявители</option>
+            {% for u in users %}
+            <option value="{{ u.id }}" {% if request.args.get('author') == u.id|string %}selected{% endif %}>{{ u.full_name }}</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}" placeholder="С даты" onchange="this.form.submit()">
+        <input type="date" name="date_to" value="{{ request.args.get('date_to', '') }}" placeholder="По дату" onchange="this.form.submit()">
+        {% endif %}
+    </form>
+</div>
+
+{% if requests %}
+<table>
+    <thead>
+        <tr>
+            <th>№</th>
+            <th>Заголовок</th>
+            <th>Тип</th>
+            <th>Приоритет</th>
+            <th>Статус</th>
+            {% if current_user.is_admin %}<th>Автор</th>{% endif %}
+            <th>Дата</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in requests %}
+        <tr>
+            <td>{{ r.id }}</td>
+            <td><a href="{{ url_for('main.request_detail', id=r.id) }}" style="color: var(--accent); text-decoration: none;">{{ r.title }}</a></td>
+            <td>{{ r.type.name }}</td>
+            <td>{{ 'Высокий' if r.priority == 'high' else ('Низкий' if r.priority == 'low' else 'Средний') }}</td>
+            <td>
+                <span class="badge badge-{{ 'new' if r.status.name == 'Новая' else ('processing' if r.status.name in ('В обработке', 'В работе') else ('done' if r.status.name == 'Выполнена' else 'rejected')) }}">
+                    {{ r.status.name }}
+                </span>
+            </td>
+            {% if current_user.is_admin %}<td>{{ r.author.full_name }}</td>{% endif %}
+            <td>{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>
+                <div class="actions">
+                    <a href="{{ url_for('main.request_detail', id=r.id) }}" class="btn btn-secondary">Просмотр</a>
+                    {% if current_user.is_admin %}
+                    <a href="{{ url_for('main.request_edit', id=r.id) }}" class="btn btn-secondary">Редактировать</a>
+                    <form action="{{ url_for('main.request_delete', id=r.id) }}" method="post" style="display: inline;" onsubmit="return confirm('Удалить заявку?');">
+                        <button type="submit" class="btn btn-danger">Удалить</button>
+                    </form>
+                    {% elif r.author_id == current_user.id and r.can_user_edit %}
+                    <a href="{{ url_for('main.request_user_edit', id=r.id) }}" class="btn btn-secondary">Редактировать</a>
+                    <form action="{{ url_for('main.request_cancel', id=r.id) }}" method="post" style="display: inline;" onsubmit="return confirm('Отменить заявку?');">
+                        <button type="submit" class="btn btn-danger">Отменить</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="color: var(--text-muted);">Заявок пока нет. <a href="{{ url_for('main.request_create') }}" style="color: var(--accent);">Создать первую заявку</a>.</p>
+{% endif %}
+{% endblock %}

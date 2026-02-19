@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Новый пользователь{% endblock %}
+
+{% block content %}
+<h1>Добавление пользователя</h1>
+<div class="card">
+    <form method="post">
+        <label>ФИО</label>
+        <input type="text" name="full_name" required placeholder="Иванов Иван Иванович">
+
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="ivanov@edu.ru">
+
+        <label>Роль</label>
+        <select name="role">
+            <option value="student">Студент</option>
+            <option value="teacher">Преподаватель</option>
+            <option value="staff">Сотрудник учебного отдела</option>
+        </select>
+
+        <label>Подразделение / Группа</label>
+        <input type="text" name="department" placeholder="ИС-21 или Кафедра ИТ">
+
+        <label>Пароль (для входа в систему, необязательно)</label>
+        <input type="password" name="password" placeholder="Оставьте пустым, если пользователь не будет входить">
+
+        <div style="margin-top: 1rem;">
+            <button type="submit" class="btn">Добавить</button>
+            <a href="{{ url_for('main.users_list') }}" class="btn btn-secondary" style="margin-left: 0.5rem;">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Редактирование заявки{% endblock %}
+
+{% block content %}
+<h1>Редактирование заявки</h1>
+<div class="card">
+    <p><strong>{{ request.title }}</strong></p>
+    <p class="meta">Автор: {{ request.author.full_name }} | Создана: {{ request.created_at.strftime('%d.%m.%Y') }}</p>
+</div>
+<div class="card">
+    <form method="post">
+        <label>Статус</label>
+        <select name="status_id">
+            {% for s in statuses %}
+            <option value="{{ s.id }}" {% if request.status_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Комментарий (для автора заявки)</label>
+        <textarea name="comment" placeholder="Результат рассмотрения, пояснения...">{{ request.comment or '' }}</textarea>
+
+        <div style="margin-top: 1rem;">
+            <button type="submit" class="btn">Сохранить</button>
+            <a href="{{ url_for('main.request_detail', id=request.id) }}" class="btn btn-secondary" style="margin-left: 0.5rem;">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

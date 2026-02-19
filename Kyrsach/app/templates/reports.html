@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Отчёты{% endblock %}
+
+{% block content %}
+<h1>Отчёты</h1>
+<p style="color: var(--text-muted); margin-bottom: 1.5rem;">Статистика по заявкам в учебный отдел</p>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h2>Всего заявок</h2>
+    <p style="font-size: 2rem; font-weight: 700; color: var(--accent);">{{ total }}</p>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h2>Заявок за текущий месяц</h2>
+    <p style="font-size: 2rem; font-weight: 700; color: var(--accent);">{{ per_month }}</p>
+</div>
+
+<h2>По статусам</h2>
+<table style="margin-bottom: 2rem;">
+    <thead>
+        <tr>
+            <th>Статус</th>
+            <th>Количество</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in by_status %}
+        <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>По типам заявок</h2>
+<table style="margin-bottom: 2rem;">
+    <thead>
+        <tr>
+            <th>Тип</th>
+            <th>Количество</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in by_type %}
+        <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Список выполненных заявок</h2>
+{% if completed_requests %}
+<table>
+    <thead>
+        <tr>
+            <th>№</th>
+            <th>Заголовок</th>
+            <th>Автор</th>
+            <th>Дата выполнения</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in completed_requests %}
+        <tr>
+            <td>{{ r.id }}</td>
+            <td><a href="{{ url_for('main.request_detail', id=r.id) }}" style="color: var(--accent);">{{ r.title }}</a></td>
+            <td>{{ r.author.full_name }}</td>
+            <td>{{ r.updated_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="color: var(--text-muted);">Выполненных заявок пока нет.</p>
+{% endif %}
+{% endblock %}

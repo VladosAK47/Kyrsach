@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Новая заявка{% endblock %}
+
+{% block content %}
+<h1>Создание заявки</h1>
+<div class="card">
+    <form method="post">
+        <label>Заголовок</label>
+        <input type="text" name="title" required placeholder="Краткое название заявки">
+
+        <label>Описание</label>
+        <textarea name="description" required placeholder="Подробное описание"></textarea>
+
+        {% if is_admin %}
+        <label>Автор (инициатор)</label>
+        <select name="author_id" required>
+            <option value="">— Выберите —</option>
+            {% for u in users %}
+            <option value="{{ u.id }}">{{ u.full_name }} ({{ u.role }})</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+
+        <label>Тип заявки</label>
+        <select name="type_id" required>
+            <option value="">— Выберите —</option>
+            {% for t in types %}
+            <option value="{{ t.id }}">{{ t.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Приоритет</label>
+        <select name="priority">
+            <option value="high">Высокий</option>
+            <option value="medium" selected>Средний</option>
+            <option value="low">Низкий</option>
+        </select>
+
+        <div style="margin-top: 1rem;">
+            <button type="submit" class="btn">Создать заявку</button>
+            <a href="{{ url_for('main.requests_list') }}" class="btn btn-secondary" style="margin-left: 0.5rem;">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
